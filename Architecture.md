@@ -36,6 +36,35 @@ FormAgent is organized into clear, focused layers to support maintainability, ex
 - Test harness under `test/` with `test_formagent.py` and sample HTML
 - Scripts folder for browser setup and CI tasks (e.g., `disable_firefox_signing.py`)
 
+## 6. Startup Methods and Hierarchy
+
+FormAgent provides multiple startup methods that form a convenience hierarchy:
+
+```
+Makefile → start_formagent.sh → formagent.py → browser-specific implementations
+```
+
+### Essential Components
+
+- **Browser-specific implementations** (`src/browsers/[browser]_auto_filler.py`): These files contain the actual browser automation logic and are essential for the plugin to work.
+- **Main Python script** (`formagent.py`): The unified interface that routes commands to the appropriate browser implementation.
+
+### Convenience Wrappers
+
+- **Shell script** (`start_formagent.sh`): A bash wrapper around `formagent.py` that provides the same functionality with shell-friendly options.
+- **Makefile commands** (`make run-[browser]`): Further simplify common operations by providing predefined shell script invocations.
+
+### Startup Flow
+
+When you run the project using any of these methods, the execution follows this path:
+
+1. **Makefile command** (e.g., `make run-firefox`) calls the shell script with appropriate flags
+2. **Shell script** (`start_formagent.sh`) parses arguments and calls `formagent.py`
+3. **Main Python script** (`formagent.py`) determines which browser is being used and calls the browser-specific implementation
+4. **Browser-specific script** launches or attaches to the browser and injects the form auto-filling code
+
+Each layer adds convenience while delegating to the layer below it, with the browser-specific implementations being the actual workhorses.
+
 ---
 
 By organizing FormAgent into these layers, we achieve:
